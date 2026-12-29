@@ -8,11 +8,12 @@ public let hashAlgorithms: [String] = [
 ]
 public let defaultHashAlgorithms: [String] = ["MD5", "SHA-1", "SHA-256", "SHA-512"]
 
-public final class Hasher {
+public final class DevToysHasher {
     private let algorithm: String
     private var md5: Insecure.MD5?
     private var sha1: Insecure.SHA1?
-    private var sha224: SHA224?
+    private var sha224Ctx = CC_SHA256_CTX()
+    private var useSHA224 = false
     private var sha256: SHA256?
     private var sha384: SHA384?
     private var sha512: SHA512?
@@ -26,7 +27,9 @@ public final class Hasher {
         switch algorithm {
         case "MD5": md5 = Insecure.MD5()
         case "SHA-1": sha1 = Insecure.SHA1()
-        case "SHA-224": sha224 = SHA224()
+        case "SHA-224":
+            CC_SHA224_Init(&sha224Ctx)
+            useSHA224 = true
         case "SHA-256": sha256 = SHA256()
         case "SHA-384": sha384 = SHA384()
         case "SHA-512": sha512 = SHA512()
@@ -45,7 +48,12 @@ public final class Hasher {
         switch algorithm {
         case "MD5": md5?.update(data: data)
         case "SHA-1": sha1?.update(data: data)
-        case "SHA-224": sha224?.update(data: data)
+        case "SHA-224":
+            if useSHA224 && !slice.isEmpty {
+                slice.withUnsafeBytes { raw in
+                    _ = CC_SHA224_Update(&sha224Ctx, raw.baseAddress, CC_LONG(slice.count))
+                }
+            }
         case "SHA-256": sha256?.update(data: data)
         case "SHA-384": sha384?.update(data: data)
         case "SHA-512": sha512?.update(data: data)
@@ -70,7 +78,11 @@ public final class Hasher {
         switch algorithm {
         case "MD5": return Array((md5?.finalize() ?? Insecure.MD5.hash(data: Data())).map { $0 })
         case "SHA-1": return Array((sha1?.finalize() ?? Insecure.SHA1.hash(data: Data())).map { $0 })
-        case "SHA-224": return Array((sha224?.finalize() ?? SHA224.hash(data: Data())).map { $0 })
+        case "SHA-224":
+            var ctxCopy = sha224Ctx
+            var digest = [UInt8](repeating: 0, count: CC_SHA224_DIGEST_LENGTH)
+            _ = CC_SHA224_Final(&digest, &ctxCopy)
+            return digest
         case "SHA-256": return Array((sha256?.finalize() ?? SHA256.hash(data: Data())).map { $0 })
         case "SHA-384": return Array((sha384?.finalize() ?? SHA384.hash(data: Data())).map { $0 })
         case "SHA-512": return Array((sha512?.finalize() ?? SHA512.hash(data: Data())).map { $0 })
@@ -110,14 +122,14 @@ public final class Hasher {
         }
     }()
 
-    private var crc32Table: [UInt32] { Hasher.crc32Table }
-    private var crc32cTable: [UInt32] { Hasher.crc32cTable }
+    private var crc32Table: [UInt32] { DevToysHasher.crc32Table }
+    private var crc32cTable: [UInt32] { DevToysHasher.crc32cTable }
 }
 
 public func hashBytes(_ bytes: [UInt8], algorithms: [String]) throws -> [String: [UInt8]] {
     var out: [String: [UInt8]] = [:]
     for alg in algorithms {
-        let h = try Hasher(algorithm: alg)
+        let h = try DevToysHasher(algorithm: alg)
         h.update(bytes)
         out[alg] = h.result()
     }

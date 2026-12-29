@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 import DevToysCore
 
 public struct MimeTypeToolView: View {

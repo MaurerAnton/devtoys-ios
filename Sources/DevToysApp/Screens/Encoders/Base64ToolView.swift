@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import SwiftUI
+import UIKit
 import DevToysCore
 
 public struct Base64ToolView: View {

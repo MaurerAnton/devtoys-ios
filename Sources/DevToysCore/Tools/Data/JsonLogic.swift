@@ -17,7 +17,7 @@ public enum JsonIndent: String, CaseIterable, Sendable {
     }
 }
 
-public indirect enum JsonValue: Equatable, Hashable, Sendable {
+public indirect enum JsonValue: Equatable, Sendable {
     case null
     case bool(Bool)
     case number(String) // keeps original lexeme / exact precision
@@ -36,19 +36,6 @@ public indirect enum JsonValue: Equatable, Hashable, Sendable {
             guard a.count == b.count else { return false }
             return zip(a, b).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }
         default: return false
-        }
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        switch self {
-        case .null: hasher.combine(0)
-        case .bool(let b): hasher.combine(1); hasher.combine(b)
-        case .number(let n): hasher.combine(2); hasher.combine(n)
-        case .string(let s): hasher.combine(3); hasher.combine(s)
-        case .array(let a): hasher.combine(4); hasher.combine(a)
-        case .object(let o):
-            hasher.combine(5)
-            hasher.combine(o.count)
         }
     }
 
