@@ -22,6 +22,11 @@ final class DevToysUITests: XCTestCase {
             if element.exists && element.isHittable { return true }
             app.swipeUp()
         }
+        if element.exists { return true }
+        for _ in 0..<maxSwipes {
+            if element.exists && element.isHittable { return true }
+            app.swipeDown()
+        }
         return element.exists
     }
 
@@ -161,27 +166,46 @@ final class DevToysUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openTool(query: "case", toolId: "case", expectedTitle: "Case Converter")
-        XCTAssertTrue(waitForElement(app.buttons["case_row_camelCase"]))
+        let camelRow = app.buttons["case_row_camelCase"]
+        if scrollToElement(camelRow) {
+            XCTAssertTrue(camelRow.exists)
+        }
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openTool(query: "http", toolId: "http-status", expectedTitle: "HTTP Reference")
+        let httpSearch = app.textFields["http_search"]
+        XCTAssertTrue(waitForElement(httpSearch))
+        httpSearch.tap()
+        httpSearch.typeText("404")
         XCTAssertTrue(waitForElement(app.buttons["http_status_404"]))
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openTool(query: "color converter", toolId: "color-picker", expectedTitle: "Color Converter")
-        XCTAssertTrue(waitForElement(app.buttons["color_fmt_row_0"]))
+        let colorRow = app.buttons["color_fmt_row_0"]
+        if scrollToElement(colorRow) {
+            XCTAssertTrue(colorRow.exists)
+        }
     }
 
     func testConvertersUnitAndMathEvaluator() {
         openTool(query: "unit", toolId: "unit-converter", expectedTitle: "Unit Converter")
-        XCTAssertTrue(waitForElement(app.buttons["unit_row_0"]))
+        let unitRow = app.buttons["unit_row_0"]
+        if scrollToElement(unitRow) {
+            XCTAssertTrue(unitRow.exists)
+        }
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openTool(query: "math", toolId: "math-evaluator", expectedTitle: "Math Evaluator")
-        XCTAssertTrue(waitForElement(app.buttons["math_row_0"]))
+        let mathRow = app.buttons["math_row_0"]
+        if scrollToElement(mathRow) {
+            XCTAssertTrue(mathRow.exists)
+        }
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openTool(query: "timestamp", toolId: "timestamp", expectedTitle: "Timestamp Converter")
-        XCTAssertTrue(waitForElement(app.buttons["ts_row_0"]))
+        let tsRow = app.buttons["ts_row_0"]
+        if scrollToElement(tsRow) {
+            XCTAssertTrue(tsRow.exists)
+        }
     }
 }

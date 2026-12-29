@@ -60,9 +60,9 @@ public struct OutputPanelView: View {
                         .foregroundColor(scheme.inkColor)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityIdentifier(identifier ?? "output_panel_text")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier(identifier ?? "output_panel_text")
 
                 if displayed.count < text.count {
                     LongTextNote(shown: displayed.count, total: text.count)
