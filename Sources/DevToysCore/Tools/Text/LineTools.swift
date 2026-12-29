@@ -114,7 +114,7 @@ public func outputTitle(_ r: LineResult?) -> String {
 
 public func computeLines(input: String, operation: String, options: LineOptions = LineOptions()) -> LineResult {
     do {
-        let out = try applyLineOperation(input, operation: operation, options: options)
+        let out = try applyLineOperation(input: input, operation: operation, options: options)
         return LineResult(output: out, inputLines: countLines(input), outputLines: countLines(out), filtered: operation == "Filter")
     } catch {
         let msg: String
@@ -430,8 +430,9 @@ public func applyLineOperation(input: String, operation: String, options: LineOp
         return join(lines.filter { seen.insert($0.lowercased()).inserted })
     case "Duplicates":
         var counts: [String: Int] = [:]
+        var seen = Set<String>()
         for l in lines { counts[l, default: 0] += 1 }
-        return join(lines.filter { (counts[$0] ?? 0) > 1 && { var s = Set<String>(); return s.insert($0).inserted }() })
+        return join(lines.filter { (counts[$0] ?? 0) > 1 && seen.insert($0).inserted })
     case "Count Each":
         var counts: [String: Int] = [:]
         var order: [String] = []

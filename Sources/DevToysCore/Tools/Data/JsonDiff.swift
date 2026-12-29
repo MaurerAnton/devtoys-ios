@@ -103,7 +103,7 @@ public func diffJson(_ a: JsonValue, _ b: JsonValue, ignoreArrayOrder: Bool) -> 
             out.append(JsonChange(kind: "~", path: path, oldValue: a, newValue: b))
         }
     }
-    walk(a, b, "$")
+    walk(a, b, path: "$")
     return out
 }
 

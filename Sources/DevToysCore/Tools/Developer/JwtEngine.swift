@@ -257,7 +257,7 @@ private func signJwtBytes(alg: String, data: [UInt8], keyData: [UInt8]) throws -
     _ = bits
     var out = Array(sig)
     if alg.hasPrefix("ES"), let size = jwtEcSize(alg) {
-        out = derToJose(out, size: size)
+        out = try derToJose(out, size: size)
     }
     return out
 }
@@ -289,7 +289,7 @@ private func verifyJwtBytes(alg: String, data: [UInt8], sig: [UInt8], keyData: [
         guard sig.count == 2 * size else {
             throw ToolError("The signature has \(sig.count) bytes. \(alg) needs \(2 * size).")
         }
-        let derSig = joseToDer(sig)
+        let derSig = try joseToDer(sig)
         return SecKeyVerifySignature(secKey, algorithm, Data(data) as CFData, Data(derSig) as CFData, &err)
     }
     return SecKeyVerifySignature(secKey, algorithm, Data(data) as CFData, Data(sig) as CFData, &err)

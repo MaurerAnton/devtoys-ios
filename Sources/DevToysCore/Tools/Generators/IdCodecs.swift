@@ -58,14 +58,7 @@ public func decodeBaseBig(_ text: String, alphabet: String) -> BigInt? {
 }
 
 private func bigIntToFixedBytes(_ v: BigInt, size: Int) -> [UInt8] {
-    var bytes = v.unsignedBigEndianBytes
-    if bytes.count > size {
-        bytes = Array(bytes.suffix(size))
-    }
-    if bytes.count < size {
-        bytes = Array(repeating: 0, count: size - bytes.count) + bytes
-    }
-    return bytes
+    return v.toFixedBytes(size: size)
 }
 
 private func bytesToHex(_ bytes: [UInt8]) -> String {
@@ -635,7 +628,7 @@ private func uuidRows(_ u: UUID16, type: String) -> [(String, String)] {
     if u.variant == 2 && u.version == 1 {
         rows.append(("Clock sequence", String(u.clockSequence)))
         let nodeHex = String(format: "%012x", u.node)
-        let pairs = stride(from: 0, to: 12, by: 2).map { i -> String(nodeHex.dropFirst(i).prefix(2)) }
+        let pairs = stride(from: 0, to: 12, by: 2).map { i -> String in String(nodeHex.dropFirst(i).prefix(2)) }
         rows.append(("Node", pairs.joined(separator: ":")))
     }
     rows.append(("Canonical", u.description))
@@ -681,7 +674,7 @@ public func inspectId(_ input: String) throws -> [(String, String)] {
     if let v = parseUlid(s) {
         let bytes = bigIntToFixedBytes(v, size: 16)
         let uuid = UUID16(bytes: bytes)
-        let ms = (v >> 80).toInt64()
+        let ms = (v >> 80).toInt64() ?? 0
         let chars = Array(s.uppercased())
         let randPart = String(chars[10..<26])
         return [("Type", "ULID")] + timeRows(ms) + [

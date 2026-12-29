@@ -152,7 +152,7 @@ public func scanLenientJson(_ input: String) -> LenientScan {
             i += 1
         }
     }
-    return LenientScan(text: out.map(String.init) ?? input, hasForeignNumber: foreign || number)
+    return LenientScan(text: out.map { String($0) } ?? input, hasForeignNumber: foreign || number)
 }
 
 public struct JsonParseError: Error, LocalizedError, Equatable {
@@ -698,7 +698,7 @@ public func jsonRows(root: JsonValue, isExpanded: (String, Int) -> Bool, limit: 
             }
         }
     }
-    walk(root, "$", 0, "$")
+    walk(root, path: "$", depth: 0, label: "$")
     return rows
 }
 
