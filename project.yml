@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: DevToys
+options:
+  bundleIdPrefix: com.maureranton
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_TESTABILITY: YES
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  DevToysCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/DevToysCore
+      - path: Resources/Data
+        optional: true
+        buildPhase: resources
+    dependencies:
+      - sdk: libz.tbd
+    settings:
+      base:
+        PRODUCT_MODULE_NAME: DevToysCore
+        DEFINES_MODULE: YES
+        OTHER_LDFLAGS: "-lz"
+
+  DevToys:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/DevToysApp
+      - path: Resources
+        optional: true
+    dependencies:
+      - target: DevToysCore
+      - sdk: libz.tbd
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: DevToys
+        CFBundleShortVersionString: "1.0.6"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryUsageDescription: Select an image to inspect colors, encode as Base64, or scan QR and barcode codes.
+        NSCameraUsageDescription: Take a photo or scan QR and barcode codes on device.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.devtoys
+        PRODUCT_NAME: DevToys
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+
+  # Logic/Unit/Integration tests link ONLY DevToysCore (no TEST_HOST) to avoid
+  # duplicate static-library class warnings and execute rapidly on Simulator.
+  DevToysTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/DevToysTests
+    dependencies:
+      - target: DevToysCore
+      - sdk: libz.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.devtoys.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  DevToysUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/DevToysUITests
+    dependencies:
+      - target: DevToys
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.devtoys.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DevToys
+
+schemes:
+  DevToys:
+    build:
+      targets:
+        DevToysCore: all
+        DevToys: all
+        DevToysTests: [test]
+        DevToysUITests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - name: DevToysTests
+        - name: DevToysUITests
