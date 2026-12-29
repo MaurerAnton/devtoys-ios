@@ -96,7 +96,7 @@ private func enumerateWords(_ text: String) -> [String] {
     var hasAlnum = false
     for scalar in text.unicodeScalars {
         let cat = scalar.properties.generalCategory
-        let isAlnum = cat.rawValue.first == "L" || cat.rawValue.first == "N" || cat == .nonspacingMark
+        let isAlnum = cat.isLetter || cat.isNumber || cat == .nonspacingMark
         if isAlnum {
             current.unicodeScalars.append(scalar)
             hasAlnum = true

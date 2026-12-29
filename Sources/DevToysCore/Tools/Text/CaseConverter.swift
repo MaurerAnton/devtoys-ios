@@ -60,7 +60,7 @@ private func splitWords(_ line: String) -> [String] {
     }
     func isUpper(_ s: UnicodeScalar) -> Bool { s.properties.isUppercase }
     func isLower(_ s: UnicodeScalar) -> Bool { s.properties.isLowercase }
-    func isLetter(_ s: UnicodeScalar) -> Bool { s.properties.generalCategory.rawValue.first == "L" }
+    func isLetter(_ s: UnicodeScalar) -> Bool { s.properties.generalCategory.isLetter }
     func isDigit(_ s: UnicodeScalar) -> Bool {
         let cat = s.properties.generalCategory
         return cat == .decimalNumber
@@ -134,7 +134,7 @@ private func titleCase(_ s: String, locale: Locale) -> String {
     var prevWasWordChar = false
     var prevPrevWasWordChar = false
     for (idx, sc) in scalars.enumerated() {
-        let isL = sc.properties.generalCategory.rawValue.first == "L"
+        let isL = sc.properties.generalCategory.isLetter
         if isL && !prevWasWordChar && !(prevPrevWasWordChar && (sc == "'" || sc == "\u{2019}")) {
             out.append(String(sc).uppercased(with: locale))
         } else {
@@ -162,7 +162,7 @@ private func sentenceCase(_ s: String, locale: Locale) -> String {
     while i < scalars.count {
         let sc = scalars[i]
         let cat = sc.properties.generalCategory
-        let isL = cat.rawValue.first == "L"
+        let isL = cat.isLetter
         let isN = cat == .decimalNumber
         if startOfSentence {
             if sc == "\n" {

@@ -876,7 +876,7 @@ private struct XPathParser {
                 if let step = try parseStep() {
                     nodes = applyStep(step, to: nodes)
                 }
-            } else if pos == 0 || expr[pos - 1] != "/" {
+            } else if pos == 0 || expr[expr.index(expr.startIndex, offsetBy: pos - 1)] != "/" {
                 // First step (no leading slash)
                 if pos == 0, let step = try parseStep() {
                     let docNode = XPathNode(node: doc, attrName: nil, attrValue: nil, isAttribute: false, isText: false, isComment: false, isDocument: true)
@@ -922,7 +922,7 @@ private struct XPathParser {
                 if axis == .text {
                     return XPathStep(axis: .text, name: "text()", predicate: nil)
                 }
-                guard let realName = readName() ?? (peekChar == "*" ? consume("*") ? "*" : nil) else {
+                guard let realName = readName() ?? (peekChar == "*" ? (consume("*") ? "*" : nil) : nil) else {
                     throw ToolError("Expected node name after \(name)::")
                 }
                 var predicate: XPathPredicate? = nil

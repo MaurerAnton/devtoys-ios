@@ -625,7 +625,7 @@ public struct BarcodeOptions: Equatable, Sendable {
 private let max1DChars = 80
 private let code39Chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ -.$/+%"
 private let codabarBody = "0123456789-$:/.+"
-private let codabarGuards = "ABCDTN*E"
+let codabarGuards = "ABCDTN*E"
 
 public func needsUtf8(_ input: String) -> Bool {
     input.unicodeScalars.contains { $0.value > 0xFF }

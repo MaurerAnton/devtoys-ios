@@ -181,7 +181,8 @@ private func desugar(_ token: String, cargo: Bool) throws -> [RangeComparator] {
     let rawOp = m.range(at: 1).location != NSNotFound ? ns.substring(with: m.range(at: 1)) : ""
     let rest = ns.substring(with: m.range(at: 2))
     let p = try parsePartial(rest)
-    let op = (rawOp.isEmpty && cargo && !matchesRegex(try NSRegularExpression(pattern: "[xX*]"), rest) && p.major != nil) ? "^" : rawOp
+    let hasWildcard = rest.contains(where: { $0 == "x" || $0 == "X" || $0 == "*" })
+    let op = (rawOp.isEmpty && cargo && !hasWildcard && p.major != nil) ? "^" : rawOp
     guard let major = p.major else {
         if op == "<" || op == ">" {
             return [RangeComparator(op: "<", v: Semver(major: 0, minor: 0, patch: 0, pre: ["0"]))]

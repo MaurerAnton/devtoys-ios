@@ -171,7 +171,7 @@ public func unicodeScriptName(_ cp: UInt32) -> String {
 
 private func isLetterCP(_ cp: UInt32) -> Bool {
     guard let cat = generalCategory(cp) else { return false }
-    return cat.rawValue.first == "L"
+    return cat.isLetter
 }
 
 private func isDigitCP(_ cp: UInt32) -> Bool {
@@ -248,7 +248,7 @@ public func suspiciousFlags(_ cps: [UInt32]) -> [Bool] {
             needed = false
         }
         flags[i] = isInvisibleOrBidi(cp) && !needed
-        i += (cp == blackFlag) ? (1 + regionTags(cps, i)) : 1
+        i += (cp == blackFlag) ? (1 + regionTags(cps, flag: i)) : 1
     }
     return flags
 }
@@ -401,9 +401,8 @@ public func codePointInfo(_ cp: UInt32, suspicious: Bool? = nil) -> CodePointInf
     }
 
     let name: String
-    if let scalar = UnicodeScalar(cp) {
-        let n = scalar.properties.name
-        name = n.isEmpty ? "Unassigned" : n
+    if let scalar = UnicodeScalar(cp), let n = scalar.properties.name, !n.isEmpty {
+        name = n
     } else {
         name = "Unassigned"
     }

@@ -390,10 +390,10 @@ private func encodeEAN13(_ digits: String) throws -> BitMatrix {
     }
     var bits = "101"
     let first = Int(String(chars[0])) ?? 0
-    let parity = ean13Parity[first]
+    let parity = Array(ean13Parity[first])
     for i in 0..<12 {
         let d = Int(String(chars[i + 1])) ?? 0
-        let p = (i < 6) ? parity[i] : "R"
+        let p = (i < 6) ? String(parity[i]) : "R"
         switch p {
         case "L": bits += eanL[d]
         case "G": bits += eanG[d]
@@ -440,7 +440,7 @@ private func encodeUPCE(_ digits: String) throws -> BitMatrix {
         "4": "GLGGLL", "5": "GLLGGL", "6": "GLLLGG", "7": "GLGLGL",
         "8": "GLGLLG", "9": "GLLGLG"
     ]
-    let parity = parityMap[chars[0]] ?? "GGGLLL"
+    let parity = Array(parityMap[chars[0]] ?? "GGGLLL")
     var bits = "101"
     for i in 0..<6 {
         let d = Int(String(chars[i + 1])) ?? 0
@@ -664,7 +664,9 @@ private func dmPlaceBits(data: [Int], dataWidth: Int, dataHeight: Int) -> [Bool]
         let byte = data[idx / 8]
         return ((byte >> (7 - (idx % 8))) & 1) == 1
     }
-    func module(_ row: Int, _ col: Int, _ value: Bool) {
+    func module(_ r0: Int, _ c0: Int, _ value: Bool) {
+        var row = r0
+        var col = c0
         if row < 0 { row += dataHeight; col += 4 - ((dataHeight + 4) % 8) }
         if col < 0 { col += dataWidth; row += 4 - ((dataWidth + 4) % 8) }
         matrix[row * dataWidth + col] = value

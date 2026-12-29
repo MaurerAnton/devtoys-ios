@@ -133,7 +133,7 @@ public func passwordBits(length: Int, sets: [String], minEach: Int = 1, noRepeat
         }
         ways = next
     }
-    let bits = (ways[n] + lnFact[n]) / ln(2.0)
+    let bits = (ways[n] + lnFact[n]) / log(2.0)
     return max(0.0, bits)
 }
 
